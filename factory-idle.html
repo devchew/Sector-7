@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#16130d">
+<title>FACTORY ▸ idle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --steel-0:#0e0c08; --steel-1:#16130d; --steel-2:#211c12; --steel-3:#2e2718;
+  --line:#3d3320; --line-hot:#5a4a28;
+  --amber:#ffb22e; --amber-deep:#e8870f; --amber-glow:rgba(255,178,46,.55);
+  --green:#9ade3c; --blue:#56b6ff; --red:#ff5a4d;
+  --txt:#f3e6c8; --txt-dim:#a8966f; --txt-faint:#6f6244;
+  --hazard:repeating-linear-gradient(45deg,#1a160d,#1a160d 10px,#221c10 10px,#221c10 20px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overscroll-behavior:none;}
+body{
+  background:var(--steel-0);
+  color:var(--txt);
+  font-family:'Rajdhani',sans-serif;
+  font-size:16px;
+  -webkit-user-select:none;user-select:none;
+  display:flex;flex-direction:column;
+  max-width:560px;margin:0 auto;
+  position:relative;min-height:100%;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(255,178,46,.07), transparent 60%),
+    repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(255,255,255,.012) 39px),
+    repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(255,255,255,.012) 39px);
+}
+.mono{font-family:'Share Tech Mono',monospace;}
+.head{font-family:'Chakra Petch',sans-serif;letter-spacing:.04em;}
+
+/* ===== TOP STATUS ===== */
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--steel-2),var(--steel-1));
+  border-bottom:2px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.5);}
+.hz{height:6px;background:var(--hazard);opacity:.8;}
+.stat-wrap{padding:12px 16px 10px;}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Chakra Petch';font-weight:700;
+  font-size:13px;letter-spacing:.22em;color:var(--txt-dim);text-transform:uppercase;}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber-glow);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.items{font-family:'Share Tech Mono';font-size:38px;line-height:1;color:var(--txt);
+  text-shadow:0 0 18px rgba(255,178,46,.25);margin-top:4px;}
+.items .u{font-size:15px;color:var(--txt-dim);letter-spacing:.05em;}
+.rate-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;}
+.rate{font-family:'Share Tech Mono';font-size:16px;color:var(--amber);}
+.rate .lbl{color:var(--txt-faint);font-size:11px;}
+.bp{font-family:'Share Tech Mono';font-size:15px;color:var(--blue);display:flex;align-items:center;gap:6px;}
+
+/* ===== MAIN ===== */
+main{flex:1;position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 96px;}
+.panel{display:none;animation:fade .25s ease;}
+.panel.on{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* MINE button */
+.mine{width:100%;border:none;border-radius:14px;padding:20px;margin-bottom:14px;cursor:pointer;
+  background:linear-gradient(180deg,#3a2f17,#241c0e);border:2px solid var(--line-hot);
+  font-family:'Chakra Petch';font-weight:700;font-size:19px;letter-spacing:.12em;color:var(--amber);
+  text-transform:uppercase;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 0 #110d06,0 8px 18px rgba(0,0,0,.5);
+  transition:transform .05s, box-shadow .05s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.mine:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 #110d06,0 3px 10px rgba(0,0,0,.5);}
+.mine .pk{font-size:13px;color:var(--txt-dim);letter-spacing:.05em;}
+
+.sec-label{font-family:'Chakra Petch';font-weight:600;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--txt-faint);margin:6px 2px 8px;display:flex;justify-content:space-between;align-items:center;}
+
+/* buy amount toggle */
+.buyamt{display:flex;gap:6px;}
+.buyamt button{font-family:'Share Tech Mono';font-size:12px;padding:4px 11px;border-radius:7px;
+  background:var(--steel-2);border:1px solid var(--line);color:var(--txt-dim);cursor:pointer;}
+.buyamt button.sel{background:var(--amber);color:#231a07;border-color:var(--amber);font-weight:700;}
+
+/* building card */
+.card{display:flex;align-items:stretch;gap:11px;background:linear-gradient(180deg,var(--steel-2),var(--steel-1));
+  border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:9px;position:relative;overflow:hidden;}
+.card.locked{opacity:.42;filter:grayscale(.6);}
+.card .badge{flex:0 0 46px;height:46px;border-radius:9px;background:var(--hazard);border:1px solid var(--line-hot);
+  display:flex;align-items:center;justify-content:center;font-size:24px;align-self:center;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.6);}
+.card.active .badge{box-shadow:inset 0 0 12px rgba(0,0,0,.6),0 0 12px rgba(255,178,46,.18);}
+.card .info{flex:1;min-width:0;}
+.card .nm{font-family:'Chakra Petch';font-weight:600;font-size:15px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card .sub{font-family:'Share Tech Mono';font-size:11px;color:var(--txt-faint);margin-top:1px;}
+.card .sub b{color:var(--amber);font-weight:400;}
+.card .own{position:absolute;top:8px;right:11px;font-family:'Share Tech Mono';font-size:20px;color:var(--txt-dim);}
+.prog{height:3px;background:var(--steel-3);border-radius:2px;margin-top:7px;overflow:hidden;}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--amber-deep),var(--amber));width:0;transition:width .2s;}
+.buybtn{flex:0 0 96px;border:none;border-radius:9px;cursor:pointer;align-self:stretch;margin-left:2px;
+  background:linear-gradient(180deg,#36661f,#214012);border:1px solid #46832a;color:#eaffcf;
+  font-family:'Share Tech Mono';font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:4px;transition:transform .05s,filter .1s;}
+.buybtn:active{transform:scale(.96);}
+.buybtn .q{font-size:10px;color:#bfe89b;letter-spacing:.05em;}
+.buybtn .c{font-weight:400;font-size:13px;}
+.buybtn:disabled{background:var(--steel-3);border-color:var(--line);color:var(--txt-faint);cursor:default;}
+.buybtn:disabled .q{color:var(--txt-faint);}
+
+/* research */
+.rcard{display:flex;align-items:center;gap:11px;background:linear-gradient(180deg,var(--steel-2),var(--steel-1));
+  border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;}
+.rcard.done{border-color:#46832a;background:linear-gradient(180deg,#22301a,#171b11);}
+.rcard.locked{opacity:.5;}
+.rcard .rico{flex:0 0 40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;
+  background:var(--hazard);border:1px solid var(--line);}
+.rcard.done .rico{border-color:#46832a;color:var(--green);}
+.rcard .rinf{flex:1;min-width:0;}
+.rcard .rnm{font-family:'Chakra Petch';font-weight:600;font-size:14px;}
+.rcard .rds{font-family:'Share Tech Mono';font-size:11px;color:var(--txt-faint);}
+.rcard .rmul{font-family:'Share Tech Mono';font-size:18px;}
+.rcard.done .rmul{color:var(--green);} .rcard.locked .rmul{color:var(--txt-faint);}
+
+/* prestige */
+.rocket-hero{background:var(--hazard);border:1px solid var(--line-hot);border-radius:14px;padding:18px 16px;text-align:center;margin-bottom:14px;position:relative;overflow:hidden;}
+.rocket-hero .em{font-size:46px;filter:drop-shadow(0 0 14px var(--amber-glow));}
+.rocket-hero h2{font-family:'Chakra Petch';font-weight:700;letter-spacing:.1em;font-size:17px;margin:6px 0 2px;text-transform:uppercase;}
+.rocket-hero p{font-family:'Share Tech Mono';font-size:12px;color:var(--txt-dim);}
+.bp-gain{font-family:'Share Tech Mono';font-size:30px;color:var(--blue);margin:8px 0 2px;text-shadow:0 0 16px rgba(86,182,255,.4);}
+.launch{width:100%;border:none;border-radius:12px;padding:16px;margin-top:12px;cursor:pointer;
+  font-family:'Chakra Petch';font-weight:700;letter-spacing:.12em;font-size:16px;text-transform:uppercase;
+  background:linear-gradient(180deg,#2f7ad6,#1d4f8c);border:1px solid #4d97e8;color:#eaf4ff;
+  box-shadow:0 4px 0 #112c4d,0 8px 18px rgba(0,0,0,.5);transition:transform .05s,box-shadow .05s;}
+.launch:active{transform:translateY(4px);box-shadow:0 0 0 #112c4d;}
+.launch:disabled{background:var(--steel-3);border-color:var(--line);color:var(--txt-faint);box-shadow:0 4px 0 #0c0a06;cursor:default;}
+.launchbar{height:5px;background:var(--steel-3);border-radius:3px;margin-top:12px;overflow:hidden;}
+.launchbar i{display:block;height:100%;background:linear-gradient(90deg,#1d4f8c,var(--blue));width:0;}
+
+/* meta upgrade */
+.mcard{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--steel-2),var(--steel-1));
+  border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;}
+.mcard .minf{flex:1;min-width:0;}
+.mcard .mnm{font-family:'Chakra Petch';font-weight:600;font-size:14px;}
+.mcard .mds{font-family:'Share Tech Mono';font-size:10.5px;color:var(--txt-faint);line-height:1.3;}
+.mcard .mlv{font-family:'Share Tech Mono';font-size:11px;color:var(--blue);}
+.mbuy{flex:0 0 84px;align-self:stretch;border:none;border-radius:8px;cursor:pointer;
+  background:linear-gradient(180deg,#2f7ad6,#1d4f8c);border:1px solid #4d97e8;color:#eaf4ff;
+  font-family:'Share Tech Mono';font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.mbuy:disabled{background:var(--steel-3);border-color:var(--line);color:var(--txt-faint);cursor:default;}
+.mbuy:active:not(:disabled){transform:scale(.96);}
+.mbuy .mq{font-size:9px;opacity:.8;}
+
+/* ===== TAB BAR ===== */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;
+  background:linear-gradient(0deg,var(--steel-2),var(--steel-1));border-top:2px solid var(--line);
+  display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.5);}
+.tab{flex:1;background:none;border:none;cursor:pointer;color:var(--txt-faint);
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;position:relative;}
+.tab .ti{font-size:21px;line-height:1;}
+.tab .tl{font-family:'Chakra Petch';font-weight:600;font-size:10px;letter-spacing:.12em;text-transform:uppercase;}
+.tab.sel{color:var(--amber);}
+.tab.sel::before{content:"";position:absolute;top:-10px;left:25%;right:25%;height:3px;border-radius:2px;background:var(--amber);box-shadow:0 0 10px var(--amber-glow);}
+.tab .nb{position:absolute;top:0;right:50%;margin-right:-26px;background:var(--blue);color:#06223f;
+  font-family:'Share Tech Mono';font-size:10px;font-weight:700;border-radius:8px;padding:0 5px;min-width:16px;text-align:center;}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:40;
+  background:linear-gradient(180deg,#22301a,#141a0f);border:1px solid #46832a;border-radius:10px;
+  padding:10px 16px;font-family:'Share Tech Mono';font-size:13px;color:var(--green);opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.6);white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(6,5,3,.82);display:none;align-items:center;justify-content:center;padding:24px;}
+.modal.on{display:flex;animation:fade .25s;}
+.box{background:linear-gradient(180deg,var(--steel-2),var(--steel-1));border:2px solid var(--line-hot);border-radius:16px;
+  padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7);}
+.box .em{font-size:44px;}
+.box h3{font-family:'Chakra Petch';font-weight:700;letter-spacing:.08em;font-size:18px;margin:8px 0;text-transform:uppercase;}
+.box p{font-family:'Share Tech Mono';font-size:13px;color:var(--txt-dim);line-height:1.5;}
+.box .big{font-family:'Share Tech Mono';font-size:26px;color:var(--amber);margin:10px 0;}
+.box button{margin-top:16px;width:100%;border:none;border-radius:10px;padding:14px;cursor:pointer;
+  font-family:'Chakra Petch';font-weight:700;letter-spacing:.1em;font-size:15px;text-transform:uppercase;
+  background:linear-gradient(180deg,#3a2f17,#241c0e);border:1px solid var(--line-hot);color:var(--amber);}
+.box button.confirm{background:linear-gradient(180deg,#2f7ad6,#1d4f8c);border-color:#4d97e8;color:#eaf4ff;}
+.box .row2{display:flex;gap:10px;}
+.note{font-family:'Share Tech Mono';font-size:10px;color:var(--txt-faint);text-align:center;margin:14px 2px 4px;line-height:1.4;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hz"></div>
+  <div class="stat-wrap">
+    <div class="brand"><span class="dot"></span> Factory ▸ Idle &nbsp;·&nbsp; sector 7</div>
+    <div class="items mono"><span id="items">0</span> <span class="u">items</span></div>
+    <div class="rate-row">
+      <div class="rate mono"><span class="lbl">OUTPUT</span> <span id="rate">0</span>/s &nbsp;<span class="lbl">×</span><span id="gmult" style="color:var(--green)">1</span></div>
+      <div class="bp mono">◈ <span id="bp">0</span> <span style="color:var(--txt-faint);font-size:11px">BP</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- FACTORY -->
+  <section class="panel on" id="p-factory">
+    <button class="mine" id="mineBtn">⛏ MINE ORE <span class="pk" id="minePk">+1</span></button>
+    <div class="sec-label">Production Line
+      <span class="buyamt" id="buyamt">
+        <button data-amt="1" class="sel">×1</button>
+        <button data-amt="10">×10</button>
+        <button data-amt="max">MAX</button>
+      </span>
+    </div>
+    <div id="buildings"></div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section class="panel" id="p-research">
+    <div class="sec-label">Tech Tree — global multipliers (auto-researched at milestones, reset on launch)</div>
+    <div id="research"></div>
+  </section>
+
+  <!-- ROCKET -->
+  <section class="panel" id="p-rocket">
+    <div class="rocket-hero">
+      <div class="em">🚀</div>
+      <h2>Launch Rocket</h2>
+      <p>Reset the factory. Convert this run into permanent Blueprints.</p>
+      <div class="bp-gain mono">◈ <span id="pendingBp">0</span> BP</div>
+      <div style="font-family:'Share Tech Mono';font-size:11px;color:var(--txt-faint)" id="rocketReq">need 1.00B items this run</div>
+      <button class="launch" id="launchBtn" disabled>Launch Rocket</button>
+      <div class="launchbar"><i id="launchProg"></i></div>
+    </div>
+    <div class="sec-label">Permanent Upgrades — spend Blueprints (◈)</div>
+    <div id="meta"></div>
+    <div class="note" id="persistNote"></div>
+    <div class="note">Prototype wired to the tuned economy · first rocket ≈ 74 min · numbers self-paced via exponential costs.</div>
+  </section>
+</main>
+
+<nav>
+  <button class="tab sel" data-tab="factory"><span class="ti">⚙</span><span class="tl">Factory</span></button>
+  <button class="tab" data-tab="research"><span class="ti">🔬</span><span class="tl">Research</span></button>
+  <button class="tab" data-tab="rocket"><span class="ti">🚀</span><span class="tl">Rocket</span><span class="nb" id="rocketBadge" style="display:none">!</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="welcomeModal">
+  <div class="box">
+    <div class="em">📦</div>
+    <h3>Welcome Back</h3>
+    <p>Your factory kept running while you were away.</p>
+    <div class="big mono" id="offlineGain">+0 items</div>
+    <p id="offlineSub" style="font-size:11px"></p>
+    <button onclick="closeWelcome()">Collect</button>
+  </div>
+</div>
+
+<div class="modal" id="launchModal">
+  <div class="box">
+    <div class="em">🚀</div>
+    <h3>Confirm Launch</h3>
+    <p>This resets your factory, buildings and research. You keep Blueprints &amp; permanent upgrades.</p>
+    <div class="big mono">◈ +<span id="confirmBp">0</span> Blueprints</div>
+    <div class="row2">
+      <button onclick="closeLaunch()">Cancel</button>
+      <button class="confirm" onclick="doLaunch()">Launch</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== ECONOMY (matches the tuned spreadsheet) ===================== */
+const TUNE={ click:1, rocketBase:1e9, REF:1e7, EXP:0.5, offlineCapH:4 };
+const MILE=[25,50,100,200,300,400];
+const BUILDINGS=[
+ {n:'Burner Mining Drill',  b:15,        r:0.10,  g:1.10, e:'⛏'},
+ {n:'Electric Mining Drill',b:120,       r:1.0,   g:1.11, e:'🔌'},
+ {n:'Stone Furnace',        b:1300,      r:9.0,   g:1.12, e:'🔥'},
+ {n:'Steel Furnace',        b:15000,     r:52.0,  g:1.13, e:'🏭'},
+ {n:'Assembling Machine',   b:180000,    r:300,   g:1.14, e:'⚙'},
+ {n:'Chemical Plant',       b:2100000,   r:1700,  g:1.15, e:'⚗'},
+ {n:'Oil Refinery',         b:28000000,  r:9500,  g:1.16, e:'🛢'},
+ {n:'Nuclear Reactor',      b:450000000, r:54000, g:1.17, e:'☢'},
+];
+const RESEARCH=[
+ {n:'Automation',           m:2, at:1e3,  e:'🤖'},
+ {n:'Steel Processing',     m:2, at:5e4,  e:'🔩'},
+ {n:'Advanced Electronics', m:3, at:2e6,  e:'💡'},
+ {n:'Productivity Module 1',m:2, at:5e7,  e:'📦'},
+ {n:'Speed Module 1',       m:2, at:1e9,  e:'💨'},
+ {n:'Productivity Module 2',m:3, at:5e10, e:'📦'},
+ {n:'Mining Productivity',  m:3, at:2e12, e:'⛰'},
+];
+const META=[
+ {k:'mining',  n:'Mining Productivity', d:'+4% global production / lvl',          base:5,  g:1.5, max:50},
+ {k:'startup', n:'Startup Capital',     d:'Start each run with +200 items / lvl',  base:3,  g:1.6, max:40},
+ {k:'logistics',n:'Logistics Network',  d:'+10% offline production / lvl',         base:8,  g:1.7, max:20},
+ {k:'belts',   n:'Faster Belts',        d:'+5% all building output / lvl',         base:10, g:1.6, max:30},
+ {k:'beacon',  n:'Beacon Network',      d:'+0.2% global per total BP earned / lvl',base:25, g:2.0, max:15},
+ {k:'rocketFuel',n:'Rocket Fuel',       d:'-5% rocket threshold / lvl',            base:20, g:1.8, max:10},
+];
+
+/* ===================== STATE ===================== */
+let S=null;
+function freshRun(){
+  const startup=200*(S?S.meta.startup:0);
+  return { items:startup, total:startup, owned:new Array(BUILDINGS.length).fill(0), research:new Array(RESEARCH.length).fill(false) };
+}
+function newState(){
+  S={ items:0,total:0,owned:new Array(BUILDINGS.length).fill(0),research:new Array(RESEARCH.length).fill(false),
+      blueprints:0, lifetimeBP:0, meta:Object.fromEntries(META.map(m=>[m.k,0])), launches:0,
+      buyAmt:'1', lastSeen:Date.now() };
+}
+
+/* ===================== STORAGE (graceful — works in real browser, no-ops in sandbox) ===================== */
+let storageOk=true;
+function save(){ try{ S.lastSeen=Date.now(); localStorage.setItem('factoryIdle', JSON.stringify(S)); }catch(e){ storageOk=false; } }
+function load(){
+  try{
+    const raw=localStorage.getItem('factoryIdle');
+    if(!raw){ newState(); return false; }
+    const d=JSON.parse(raw); newState(); Object.assign(S,d);
+    S.owned=(d.owned||[]).concat(new Array(BUILDINGS.length).fill(0)).slice(0,BUILDINGS.length);
+    S.research=(d.research||[]).concat(new Array(RESEARCH.length).fill(false)).slice(0,RESEARCH.length);
+    for(const m of META){ if(S.meta[m.k]==null) S.meta[m.k]=0; }
+    return true;
+  }catch(e){ storageOk=false; newState(); return false; }
+}
+
+/* ===================== MATH ===================== */
+function mileMult(o){ let m=1; for(const t of MILE) if(o>=t) m*=2; return m; }
+function researchMult(){ let m=1; for(let i=0;i<RESEARCH.length;i++) if(S.research[i]) m*=RESEARCH[i].m; return m; }
+function globalMult(){
+  return researchMult()
+    * (1+0.04*S.meta.mining)
+    * (1+0.05*S.meta.belts)
+    * (1+0.002*S.meta.beacon*S.lifetimeBP);
+}
+function baseRate(){ let r=0; for(let i=0;i<BUILDINGS.length;i++){ const o=S.owned[i]; if(o>0) r+=o*BUILDINGS[i].r*mileMult(o); } return r; }
+function rate(){ return baseRate()*globalMult(); }
+function costN(i,owned,qty){ const B=BUILDINGS[i],g=B.g; return B.b*Math.pow(g,owned)*(Math.pow(g,qty)-1)/(g-1); }
+function maxBuy(i){ const B=BUILDINGS[i],g=B.g; const x=S.items*(g-1)/(B.b*Math.pow(g,S.owned[i]))+1; return Math.max(0,Math.floor(Math.log(x)/Math.log(g))); }
+function rocketThresh(){ return TUNE.rocketBase*Math.pow(0.95,S.meta.rocketFuel); }
+function pendingBP(){ return Math.floor(Math.pow(S.total/TUNE.REF,TUNE.EXP)); }
+function metaCost(m){ return Math.floor(m.base*Math.pow(m.g,S.meta[m.k])); }
+
+/* ===================== FORMAT ===================== */
+const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+function fmt(n){
+  if(!isFinite(n)) return '∞';
+  if(n<1000){ return (Math.abs(n-Math.round(n))<1e-9)? String(Math.round(n)) : n.toFixed(n<10?1:0); }
+  const t=Math.floor(Math.log10(n)/3);
+  if(t<SUF.length){ const s=n/Math.pow(10,t*3); return (s<10?s.toFixed(2):s<100?s.toFixed(1):s.toFixed(0))+SUF[t]; }
+  return n.toExponential(2).replace('e+','e');
+}
+
+/* ===================== BUILD DOM ===================== */
+const el=id=>document.getElementById(id);
+const bRows=[], rRows=[], mRows=[];
+function buildUI(){
+  const bc=el('buildings'); bc.innerHTML='';
+  BUILDINGS.forEach((B,i)=>{
+    const d=document.createElement('div'); d.className='card';
+    d.innerHTML=`<div class="badge">${B.e}</div>
+      <div class="info"><div class="nm">${B.n}</div>
+        <div class="sub">+<b class="bps">0</b>/s · <span class="ea">0</span> ea</div>
+        <div class="prog"><i></i></div></div>
+      <div class="own mono">0</div>
+      <button class="buybtn"><span class="q">BUY ×1</span><span class="c mono">0</span></button>`;
+    bc.appendChild(d);
+    bRows.push({root:d,bps:d.querySelector('.bps'),ea:d.querySelector('.ea'),own:d.querySelector('.own'),
+      prog:d.querySelector('.prog i'),btn:d.querySelector('.buybtn'),q:d.querySelector('.q'),c:d.querySelector('.c')});
+    bRows[i].btn.addEventListener('click',()=>buy(i));
+  });
+  const rc=el('research'); rc.innerHTML='';
+  RESEARCH.forEach((R,i)=>{
+    const d=document.createElement('div'); d.className='rcard';
+    d.innerHTML=`<div class="rico">${R.e}</div>
+      <div class="rinf"><div class="rnm">${R.n}</div><div class="rds">unlock at ${fmt(R.at)} items · ×${R.m} global</div></div>
+      <div class="rmul mono">×${R.m}</div>`;
+    rc.appendChild(d); rRows.push(d);
+  });
+  const mc=el('meta'); mc.innerHTML='';
+  META.forEach((m)=>{
+    const d=document.createElement('div'); d.className='mcard';
+    d.innerHTML=`<div class="minf"><div class="mnm">${m.n}</div><div class="mds">${m.d}</div>
+      <div class="mlv">Lv <span class="lv">0</span> / ${m.max}</div></div>
+      <button class="mbuy"><span class="mq">◈ COST</span><span class="mc mono">0</span></button>`;
+    mc.appendChild(d);
+    const row={root:d,lv:d.querySelector('.lv'),btn:d.querySelector('.mbuy'),mc:d.querySelector('.mc'),def:m};
+    row.btn.addEventListener('click',()=>buyMeta(m));
+    mRows.push(row);
+  });
+}
+
+/* ===================== ACTIONS ===================== */
+function buy(i){
+  let qty = S.buyAmt==='max'? maxBuy(i) : parseInt(S.buyAmt);
+  if(qty<1) return;
+  const c=costN(i,S.owned[i],qty);
+  if(S.items>=c){ S.items-=c; S.owned[i]+=qty; render(); }
+}
+function buyMeta(m){
+  if(S.meta[m.k]>=m.max) return;
+  const c=metaCost(m);
+  if(S.blueprints>=c){ S.blueprints-=c; S.meta[m.k]++; render(); save(); }
+}
+function tryLaunch(){
+  if(S.total<rocketThresh()) return;
+  el('confirmBp').textContent=fmt(pendingBP());
+  el('launchModal').classList.add('on');
+}
+function doLaunch(){
+  const gain=pendingBP();
+  S.blueprints+=gain; S.lifetimeBP+=gain; S.launches++;
+  Object.assign(S,freshRun());
+  el('launchModal').classList.remove('on');
+  switchTab('factory');
+  toast('🚀 Rocket launched · +'+fmt(gain)+' Blueprints');
+  render(); save();
+}
+function closeLaunch(){ el('launchModal').classList.remove('on'); }
+
+/* ===================== TICK ===================== */
+let lastTick=Date.now();
+function tick(){
+  const now=Date.now(); let dt=(now-lastTick)/1000; lastTick=now;
+  if(dt>1) dt=1; // tab refocus guard (offline handled separately)
+  const gain=rate()*dt;
+  S.items+=gain; S.total+=gain;
+  // auto-research
+  for(let i=0;i<RESEARCH.length;i++){
+    if(!S.research[i] && S.total>=RESEARCH[i].at){ S.research[i]=true; toast('🔬 Researched · '+RESEARCH[i].n); }
+  }
+  render();
+}
+
+/* ===================== RENDER ===================== */
+let lastBadge=null;
+function render(){
+  el('items').textContent=fmt(S.items);
+  el('rate').textContent=fmt(rate());
+  el('gmult').textContent=fmt(globalMult());
+  el('bp').textContent=fmt(S.blueprints);
+  el('minePk').textContent='+'+TUNE.click;
+  const gm=globalMult();
+  for(let i=0;i<BUILDINGS.length;i++){
+    const R=bRows[i],o=S.owned[i],B=BUILDINGS[i];
+    const unlocked = i===0 || S.owned[i-1]>0 || o>0;
+    R.root.classList.toggle('locked',!unlocked);
+    R.root.classList.toggle('active',o>0);
+    R.own.textContent=o;
+    R.bps.textContent=fmt(o*B.r*mileMult(o)*gm);
+    R.ea.textContent=fmt(B.r*mileMult(o)*gm);
+    let qty = S.buyAmt==='max'? Math.max(1,maxBuy(i)) : parseInt(S.buyAmt);
+    const c=costN(i,o,qty);
+    R.q.textContent='BUY '+(S.buyAmt==='max'?'×'+fmt(maxBuy(i)):'×'+qty);
+    R.c.textContent=fmt(c);
+    const can=S.items>=c && (S.buyAmt!=='max'||maxBuy(i)>=1);
+    R.btn.disabled=!can || !unlocked;
+    // progress to next milestone double
+    let nextM=MILE.find(t=>o<t);
+    R.prog.style.width = nextM? Math.min(100,(o/nextM)*100)+'%' : '100%';
+  }
+  for(let i=0;i<RESEARCH.length;i++){
+    rRows[i].className='rcard '+(S.research[i]?'done': S.total>=RESEARCH[i].at*0.05?'':'locked');
+    rRows[i].querySelector('.rmul').textContent=S.research[i]?'✓':'×'+RESEARCH[i].m;
+  }
+  for(const row of mRows){
+    const lv=S.meta[row.def.k];
+    row.lv.textContent=lv;
+    if(lv>=row.def.max){ row.mc.textContent='MAX'; row.btn.disabled=true; row.btn.querySelector('.mq').textContent='◈'; }
+    else { const c=metaCost(row.def); row.mc.textContent=fmt(c); row.btn.disabled=S.blueprints<c; }
+  }
+  // rocket panel
+  const thr=rocketThresh(), canL=S.total>=thr;
+  el('pendingBp').textContent=fmt(pendingBP());
+  el('confirmBp');
+  el('rocketReq').textContent= canL? 'ready · '+fmt(S.total)+' items this run' : 'need '+fmt(thr)+' items this run ('+fmt(S.total)+' now)';
+  el('launchProg').style.width=Math.min(100,(S.total/thr)*100)+'%';
+  const lb=el('launchBtn'); lb.disabled=!canL; lb.textContent=canL?'Launch Rocket 🚀':'Launch Locked';
+  const badge=el('rocketBadge'); badge.style.display=canL?'block':'none';
+  if(canL && lastBadge===false) toast('🚀 Rocket ready to launch!');
+  lastBadge=canL;
+}
+
+/* ===================== UI WIRING ===================== */
+function switchTab(t){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  el('p-'+t).classList.add('on');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('sel',b.dataset.tab===t));
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+document.querySelectorAll('#buyamt button').forEach(b=>b.addEventListener('click',()=>{
+  S.buyAmt=b.dataset.amt;
+  document.querySelectorAll('#buyamt button').forEach(x=>x.classList.toggle('sel',x===b));
+  render();
+}));
+el('mineBtn').addEventListener('click',()=>{ S.items+=TUNE.click; S.total+=TUNE.click; render(); });
+el('launchBtn').addEventListener('click',tryLaunch);
+
+let toastT=null;
+function toast(msg){ const t=el('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ===================== OFFLINE ===================== */
+function handleOffline(){
+  if(!S.lastSeen) return;
+  const elapsed=(Date.now()-S.lastSeen)/1000;
+  if(elapsed<10) return;
+  const cap=TUNE.offlineCapH*3600;
+  const eff=Math.min(elapsed,cap);
+  const offMult=1+0.10*S.meta.logistics;
+  const gain=rate()*eff*offMult;
+  if(gain<=0) return;
+  S.items+=gain; S.total+=gain;
+  el('offlineGain').textContent='+'+fmt(gain)+' items';
+  const mins=Math.floor(eff/60);
+  el('offlineSub').textContent=`away ${mins>=60?Math.floor(mins/60)+'h '+(mins%60)+'m':mins+'m'}`+
+    (elapsed>cap?` (capped at ${TUNE.offlineCapH}h — come back sooner!)`:'')+(offMult>1?` · ×${offMult.toFixed(2)} logistics`:'');
+  el('welcomeModal').classList.add('on');
+}
+function closeWelcome(){ el('welcomeModal').classList.remove('on'); }
+
+/* ===================== BOOT ===================== */
+buildUI();
+load();
+handleOffline();
+render();
+if(!storageOk){ el('persistNote').textContent='⚠ Saving is disabled in this preview sandbox. Download this file and open it in your phone browser for saves + offline progress.'; }
+else { el('persistNote').textContent='✓ Progress auto-saves to this browser. Offline production accrues for up to '+TUNE.offlineCapH+'h.'; }
+lastTick=Date.now();
+setInterval(tick,100);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(); });
+window.addEventListener('beforeunload',save);
+// prevent pinch/double-tap zoom
+document.addEventListener('gesturestart',e=>e.preventDefault());
+let lastTouch=0;
+document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTouch<300) e.preventDefault(); lastTouch=n; },{passive:false});
+</script>
+</body>
+</html>
